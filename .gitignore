@@ -1,0 +1,11 @@
+# secrets & config générés — NE JAMAIS committer
+.env
+.env.*
+!.env.example
+config.js
+
+# outils
+node_modules/
+.netlify/
+.DS_Store
+*.log

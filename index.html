@@ -1,0 +1,462 @@
+<title>La Bible · Vocabulaire</title>
+<script>
+/* Valeurs par défaut, écrasées par config.js (généré au build depuis les variables d'environnement). */
+window.LABIBLE_CONFIG = { SUPABASE_URL: "", SUPABASE_ANON_KEY: "", API_BASE: "/.netlify/functions" };
+</script>
+<script src="./config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#f3f1ea; --surface:#fbfaf6; --surface-2:#f0ede4;
+  --ink:#1f2530; --muted:#6c7180; --faint:#9aa0ad;
+  --accent:#42509f; --accent-ink:#31408c; --accent-soft:rgba(66,80,159,.10);
+  --amber:#a9762a; --amber-soft:rgba(169,118,42,.14);
+  --border:#e2ded2; --border-strong:#d3cebf;
+  --shadow:0 1px 2px rgba(31,37,48,.05),0 8px 24px -14px rgba(31,37,48,.18);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#13151b; --surface:#1b1e26; --surface-2:#222630;
+    --ink:#e9eaef; --muted:#99a0af; --faint:#6f7686;
+    --accent:#93a2ff; --accent-ink:#aab5ff; --accent-soft:rgba(147,162,255,.12);
+    --amber:#e2b25a; --amber-soft:rgba(226,178,90,.15);
+    --border:#2a2f3a; --border-strong:#363c49;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -16px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13151b; --surface:#1b1e26; --surface-2:#222630;
+  --ink:#e9eaef; --muted:#99a0af; --faint:#6f7686;
+  --accent:#93a2ff; --accent-ink:#aab5ff; --accent-soft:rgba(147,162,255,.12);
+  --amber:#e2b25a; --amber-soft:rgba(226,178,90,.15);
+  --border:#2a2f3a; --border-strong:#363c49;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -16px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"PT Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1000px; margin:0 auto; padding:22px 18px 80px}
+h1,h2,h3{margin:0}
+.serif{font-family:"Spectral",Georgia,"Times New Roman",serif}
+
+/* header */
+header.top{margin-bottom:18px}
+.eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent-ink); font-weight:700}
+h1{font-family:"Spectral",Georgia,serif; font-weight:700; font-size:clamp(28px,6vw,40px); letter-spacing:-.01em; margin:.1em 0 .15em; text-wrap:balance}
+.lede{color:var(--muted); font-size:15px; max-width:60ch}
+.theme-btn{position:absolute; top:22px; right:18px; background:var(--surface); border:1px solid var(--border); color:var(--muted);
+  width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:16px; display:grid; place-items:center}
+.theme-btn:hover{color:var(--ink); border-color:var(--border-strong)}
+
+/* stats */
+.stats{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+.stat{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 14px; min-width:96px}
+.stat .n{font-family:"Spectral",serif; font-weight:600; font-size:22px; line-height:1; font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin-top:5px}
+.stat.amber .n{color:var(--amber)}
+
+/* toolbar */
+.toolbar{position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(8px); padding:12px 0 10px; margin:18px 0 8px; border-bottom:1px solid var(--border)}
+.searchrow{display:flex; gap:8px; margin-bottom:10px}
+.search{position:relative; flex:1}
+.addbtn{flex:0 0 auto; font:inherit; font-weight:700; font-size:14px; color:#fff; background:var(--accent);
+  border:1px solid var(--accent); border-radius:11px; padding:0 16px; cursor:pointer; white-space:nowrap}
+.addbtn:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
+.addbtn:focus-visible{outline:none; box-shadow:0 0 0 3px var(--accent-soft)}
+.search input{width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--border-strong); border-radius:11px; padding:11px 14px 11px 38px}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--faint)}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.seg{display:inline-flex; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:3px}
+.seg button{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:none; border:none; cursor:pointer;
+  padding:6px 13px; border-radius:8px}
+.seg button[aria-pressed="true"]{background:var(--surface); color:var(--accent-ink); box-shadow:var(--shadow)}
+.chip{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface); border:1px solid var(--border);
+  border-radius:999px; padding:7px 14px; cursor:pointer; display:inline-flex; gap:6px; align-items:center}
+.chip[aria-pressed="true"]{color:#fff; background:var(--accent); border-color:var(--accent)}
+.chip.amber[aria-pressed="true"]{background:var(--amber); border-color:var(--amber)}
+select.chapsel{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface);
+  border:1px solid var(--border); border-radius:999px; padding:7px 12px; cursor:pointer}
+select.chapsel:focus{outline:none; border-color:var(--accent)}
+.count{margin-left:auto; color:var(--faint); font-size:13px; font-variant-numeric:tabular-nums}
+
+/* list */
+.list{display:flex; flex-direction:column; gap:0}
+.entry{display:grid; grid-template-columns:minmax(150px,1.1fr) 2fr auto; gap:14px 18px; align-items:baseline;
+  padding:14px 6px; border-bottom:1px solid var(--border)}
+.entry:hover{background:var(--surface)}
+.fr-cell{display:flex; flex-direction:column; gap:3px}
+.fr{font-family:"Spectral",serif; font-weight:600; font-size:20px; color:var(--ink); display:flex; align-items:center; gap:8px; letter-spacing:-.005em}
+.fr .star{color:var(--amber); font-size:14px; line-height:1}
+.meta{font-size:12.5px; color:var(--faint)}
+.meta b{color:var(--muted); font-weight:400; font-style:italic; font-family:"Spectral",serif}
+.tr{display:flex; flex-direction:column; gap:2px; font-size:14.5px}
+.tr .row{display:flex; gap:8px}
+.tr .lang{flex:0 0 26px; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); padding-top:3px; font-weight:700}
+.tr .val{color:var(--ink)}
+.ref{justify-self:end; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft); border-radius:7px;
+  padding:3px 9px; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:700}
+.ref.q{color:var(--muted); background:var(--surface-2)}
+
+/* flashcards */
+.cards{display:none; flex-direction:column; align-items:center; gap:18px; padding-top:12px}
+.card{width:100%; max-width:520px; min-height:300px; background:var(--surface); border:1px solid var(--border-strong);
+  border-radius:20px; box-shadow:var(--shadow); padding:34px 28px; cursor:pointer; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; text-align:center; position:relative; transition:transform .15s ease}
+.card:active{transform:scale(.994)}
+.card .kicker{position:absolute; top:16px; left:0; right:0; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint)}
+.card .cstar{position:absolute; top:14px; right:18px; color:var(--amber)}
+.card .word{font-family:"Spectral",serif; font-weight:600; font-size:clamp(30px,8vw,46px); letter-spacing:-.01em; text-wrap:balance}
+.card .base{font-family:"Spectral",serif; font-style:italic; color:var(--muted); margin-top:6px; font-size:16px}
+.card .hint{margin-top:20px; font-size:13px; color:var(--faint)}
+.card .answer{margin-top:18px; width:100%; display:none; flex-direction:column; gap:10px; text-align:left}
+.card.revealed .answer{display:flex}
+.card.revealed .hint{display:none}
+.card .aline{display:flex; gap:10px; padding-top:9px; border-top:1px solid var(--border)}
+.card .aline .lang{flex:0 0 32px; font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:700; padding-top:2px}
+.card .aline .val{font-size:16px}
+.card .cref{margin-top:6px; align-self:flex-start; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft);
+  border-radius:7px; padding:3px 9px; font-weight:700}
+.cardbar{display:flex; align-items:center; gap:10px}
+.cardbar button{font:inherit; font-weight:700; font-size:14px; color:var(--ink); background:var(--surface); border:1px solid var(--border-strong);
+  border-radius:11px; padding:10px 16px; cursor:pointer; display:inline-flex; gap:7px; align-items:center}
+.cardbar button:hover{border-color:var(--accent); color:var(--accent-ink)}
+.cardbar .pos{font-variant-numeric:tabular-nums; color:var(--muted); font-size:13.5px; min-width:70px; text-align:center}
+
+/* states */
+.state{text-align:center; padding:60px 20px; color:var(--muted)}
+.state .big{font-family:"Spectral",serif; font-size:22px; color:var(--ink); margin-bottom:8px}
+.dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); margin-right:7px; vertical-align:middle}
+.dot.live{background:#3fae74; box-shadow:0 0 0 3px rgba(63,174,116,.18)}
+footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
+
+/* add modal */
+.modal{position:fixed; inset:0; z-index:50; background:rgba(20,22,28,.5); backdrop-filter:blur(3px);
+  display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px 16px; overflow:auto}
+.sheet{width:100%; max-width:540px; background:var(--surface); border:1px solid var(--border-strong);
+  border-radius:18px; box-shadow:0 24px 64px -24px rgba(0,0,0,.5); padding:20px 20px 22px}
+.sheethead{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
+.sheethead h3{font-size:22px; font-weight:600}
+.x{background:var(--surface-2); border:1px solid var(--border); color:var(--muted); width:34px; height:34px;
+  border-radius:9px; cursor:pointer; font-size:15px}
+.x:hover{color:var(--ink)}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:12px}
+.field label{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:700}
+.field input,.field textarea{font:inherit; font-size:16px; color:var(--ink); background:var(--bg);
+  border:1px solid var(--border-strong); border-radius:10px; padding:10px 12px; resize:vertical}
+.field textarea{font-family:"Spectral",serif}
+.field input:focus,.field textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.modalbar{display:flex; align-items:center; gap:12px; margin-top:4px}
+.primary{font:inherit; font-weight:700; font-size:14.5px; color:#fff; background:var(--accent); border:1px solid var(--accent);
+  border-radius:11px; padding:10px 18px; cursor:pointer}
+.primary:hover{background:var(--accent-ink)}
+.primary:disabled{opacity:.55; cursor:default}
+.ghost{font:inherit; font-weight:700; font-size:14px; color:var(--muted); background:none; border:1px solid var(--border);
+  border-radius:11px; padding:10px 16px; cursor:pointer}
+.ghost:hover{color:var(--ink); border-color:var(--border-strong)}
+.status{font-size:13px; color:var(--muted)}
+.status.err{color:#c0503c}
+.spin{display:inline-block; width:13px; height:13px; border:2px solid var(--accent-soft); border-top-color:var(--accent);
+  border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.preview{display:flex; flex-direction:column; gap:0; margin-top:6px}
+.pv{display:flex; gap:12px; align-items:baseline; padding:11px 2px; border-bottom:1px solid var(--border)}
+.pv .pfr{font-family:"Spectral",serif; font-weight:600; font-size:18px; flex:0 0 34%}
+.pv .pfr .pstar{color:var(--amber); font-size:12px}
+.pv .pfr small{display:block; font-family:"PT Sans",sans-serif; font-weight:400; font-size:11.5px; color:var(--faint)}
+.pv .pbody{flex:1; font-size:13.5px; display:flex; flex-direction:column; gap:1px}
+.pv .pbody .pl{color:var(--faint); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; font-weight:700; margin-right:5px}
+.pv .pref{font-size:11.5px; color:var(--accent-ink); background:var(--accent-soft); border-radius:6px; padding:2px 7px; font-weight:700; white-space:nowrap}
+.pv .prm{background:none; border:none; color:var(--faint); cursor:pointer; font-size:16px; line-height:1; padding:0 2px}
+.pv .prm:hover{color:#c0503c}
+.pv.dup{opacity:.6}
+.savebar{display:flex; gap:10px; margin-top:16px}
+.hintline{font-size:12px; color:var(--faint); margin-top:8px}
+
+@media(max-width:640px){
+  .entry{grid-template-columns:1fr; gap:8px; padding:15px 4px}
+  .ref{justify-self:start}
+  .stat{flex:1; min-width:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+
+<div class="wrap">
+  <button class="theme-btn" id="lockBtn" title="Mode admin" aria-label="Mode admin" style="right:64px">🔒</button>
+  <button class="theme-btn" id="themeBtn" title="Thème" aria-label="Changer le thème">◐</button>
+
+  <header class="top">
+    <div class="eyebrow">Segond 21 · Genèse</div>
+    <h1>Vocabulaire de <span class="serif" style="font-style:italic">la Bible</span></h1>
+    <p class="lede">Les mots français rencontrés au fil de la lecture, avec leur forme de base, leur traduction en russe, roumain et anglais, et la référence du verset.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="searchrow">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Chercher (français, russe, roumain, anglais…)" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="addbtn" id="addBtn" hidden>＋ Ajouter</button>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Affichage">
+        <button id="mList" aria-pressed="true">Liste</button>
+        <button id="mCards" aria-pressed="false">Cartes</button>
+      </div>
+      <button class="chip amber" id="fHard" aria-pressed="false">★ Difficiles</button>
+      <select class="chapsel" id="chap" aria-label="Filtrer par chapitre"><option value="">Tous les chapitres</option></select>
+      <div class="seg" role="group" aria-label="Tri" id="sortSeg">
+        <button id="sAlpha" aria-pressed="true">A→Z</button>
+        <button id="sChap" aria-pressed="false">Chapitre</button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <main>
+    <div class="list" id="list"></div>
+    <div class="cards" id="cards">
+      <div class="card" id="card">
+        <div class="kicker" id="ckicker"></div>
+        <div class="cstar" id="cstar" hidden>★</div>
+        <div class="word serif" id="cword"></div>
+        <div class="base" id="cbase"></div>
+        <div class="hint">Touchez la carte pour révéler</div>
+        <div class="answer" id="canswer"></div>
+      </div>
+      <div class="cardbar">
+        <button id="prev" aria-label="Précédent">‹ Préc.</button>
+        <span class="pos" id="pos">0 / 0</span>
+        <button id="next" aria-label="Suivant">Suiv. ›</button>
+        <button id="shuffle" title="Mélanger">⇄ Mélanger</button>
+      </div>
+    </div>
+    <div class="state" id="state" hidden></div>
+  </main>
+
+  <footer><span class="dot" id="livedot"></span><span id="livetxt">Connexion…</span> · mise à jour automatique</footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Ajouter des mots">
+      <div class="sheethead"><h3 class="serif">Ajouter des mots</h3><button class="x" id="closeAdd" aria-label="Fermer">✕</button></div>
+      <div class="field"><label for="addChap">Chapitre (Genèse)</label><input id="addChap" type="number" min="1" inputmode="numeric" placeholder="ex. 20"></div>
+      <div class="field"><label for="addWords">Mots français — un par ligne</label><textarea id="addWords" rows="4" placeholder="alliance&#10;circoncire&#10;étranger"></textarea></div>
+      <div class="modalbar"><button class="primary" id="genBtn">Générer les traductions</button><span class="status" id="addStatus"></span></div>
+      <div class="preview" id="preview"></div>
+      <div class="savebar" id="savebar" hidden><button class="primary" id="saveBtn">Enregistrer</button><button class="ghost" id="cancelPrev">Recommencer</button></div>
+      <div class="hintline">Vérifie les traductions avant d’enregistrer. Les références marquées « ? » sont à confirmer.</div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var CFG = window.LABIBLE_CONFIG || {};
+  var words=[], ready=false, proposed=[], adminPw="";
+  try{ adminPw = localStorage.getItem("labible_pw")||""; }catch(e){}
+  var view={ mode:"list", hard:false, chap:"", sort:"alpha", q:"" };
+  try{ var sv=JSON.parse(localStorage.getItem("labible_view")||"{}"); Object.assign(view,sv); }catch(e){}
+
+  var $=function(id){return document.getElementById(id);};
+  function norm(s){return (s||"").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
+  function stripAcc(s){return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");}
+  function sortkeyJS(s){return stripAcc((s||"").toLowerCase().replace(/^[a-zà-ÿ]{1,3}'/,""));}
+  function slugify(s){var x=stripAcc((s||"").toLowerCase()).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");return x||"x";}
+  function chapterOf(r){var m=/Gn\s+(\d+)/.exec(r||"");return m?parseInt(m[1],10):null;}
+  function esc(s){return (s||"").replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+  function applyTheme(t){ if(t) document.documentElement.setAttribute("data-theme",t); }
+  try{ applyTheme(localStorage.getItem("labible_theme")); }catch(e){}
+  $("themeBtn").onclick=function(){
+    var cur=document.documentElement.getAttribute("data-theme");
+    var dark=cur? cur==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+    var t=dark?"light":"dark"; applyTheme(t); try{localStorage.setItem("labible_theme",t);}catch(e){}
+  };
+  function persist(){ try{ localStorage.setItem("labible_view",JSON.stringify(view)); }catch(e){} }
+
+  function filtered(){
+    var q=norm(view.q);
+    var arr=words.filter(function(w){
+      if(view.hard && !w.hard) return false;
+      if(view.chap!=="" && String(w.chapter)!==String(view.chap)) return false;
+      if(q){ if(norm([w.fr,w.base,w.ru,w.ro,w.en,w.ref,w.cat].join(" ")).indexOf(q)<0) return false; }
+      return true;
+    });
+    arr.sort(function(a,b){
+      if(view.sort==="chap"){ var ca=a.chapter==null?999:a.chapter, cb=b.chapter==null?999:b.chapter; if(ca!==cb) return ca-cb; }
+      return (a.sort||sortkeyJS(a.fr)).localeCompare(b.sort||sortkeyJS(b.fr));
+    });
+    return arr;
+  }
+
+  function renderStats(){
+    var total=words.length, hard=words.filter(function(w){return w.hard;}).length, ch={};
+    words.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
+    $("stats").innerHTML=
+      '<div class="stat"><div class="n">'+total+'</div><div class="l">Mots</div></div>'+
+      '<div class="stat amber"><div class="n">'+hard+'</div><div class="l">★ Difficiles</div></div>'+
+      '<div class="stat"><div class="n">'+Object.keys(ch).length+'</div><div class="l">Chapitres</div></div>';
+  }
+  function renderChapters(){
+    var ch={}; words.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
+    var keys=Object.keys(ch).map(Number).sort(function(a,b){return a-b;}), cur=view.chap;
+    $("chap").innerHTML='<option value="">Tous les chapitres</option>'+keys.map(function(k){
+      return '<option value="'+k+'"'+(String(k)===String(cur)?" selected":"")+'>Genèse '+k+'</option>'; }).join("");
+  }
+  function langRow(l,v){ return v? '<div class="row"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
+  function renderList(arr){
+    $("list").innerHTML=arr.map(function(w){
+      var meta=[w.cat,(w.genre&&w.genre!=="—")?w.genre:"", (w.base&&w.base!==w.fr)?("<b>"+esc(w.base)+"</b>"):""].filter(Boolean).join(" · ");
+      var q=/[?]|vérifier/i.test(w.ref||"");
+      return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+'</div>'+
+        (meta?'<div class="meta">'+meta+'</div>':'')+'</div>'+
+        '<div class="tr">'+langRow("RU",w.ru)+langRow("RO",w.ro)+langRow("EN",w.en)+'</div>'+
+        (w.ref?'<div class="ref'+(q?' q':'')+'">'+esc(w.ref)+'</div>':'<div></div>')+'</div>';
+    }).join("");
+  }
+
+  var order=[], ci=0, revealed=false;
+  function rebuildDeck(arr){ order=arr.slice(); ci=Math.min(ci,Math.max(0,order.length-1)); revealed=false; renderCard(); }
+  function langCard(l,v){ return v?'<div class="aline"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
+  function renderCard(){
+    var w=order[ci];
+    if(!w){ $("cword").textContent="—"; $("cbase").textContent=""; $("canswer").innerHTML=""; $("pos").textContent="0 / 0"; $("ckicker").textContent=""; $("cstar").hidden=true; return; }
+    $("ckicker").textContent=w.ref||""; $("cstar").hidden=!w.hard; $("cword").textContent=w.fr;
+    $("cbase").textContent=(w.base&&w.base!==w.fr)?w.base:((w.cat||"")+(w.genre&&w.genre!=="—"?" · "+w.genre:""));
+    $("canswer").innerHTML=langCard("RU",w.ru)+langCard("RO",w.ro)+langCard("EN",w.en)+(w.ref?'<div class="cref">'+esc(w.ref)+'</div>':'');
+    $("pos").textContent=(ci+1)+" / "+order.length; $("card").classList.toggle("revealed",revealed);
+  }
+  function reveal(){ revealed=true; $("card").classList.add("revealed"); }
+  function move(d){ if(!order.length)return; ci=(ci+d+order.length)%order.length; revealed=false; renderCard(); }
+  $("card").onclick=function(){ revealed?move(1):reveal(); };
+  $("next").onclick=function(){move(1);}; $("prev").onclick=function(){move(-1);};
+  $("shuffle").onclick=function(){ for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t;} ci=0; revealed=false; renderCard(); };
+  document.addEventListener("keydown",function(e){
+    if(view.mode!=="cards" || !$("modal").hidden) return;
+    if(e.key==="ArrowRight")move(1); else if(e.key==="ArrowLeft")move(-1);
+    else if(e.key===" "||e.key==="Enter"){ e.preventDefault(); revealed?move(1):reveal(); }
+  });
+
+  function render(){
+    if(!ready) return;
+    var arr=filtered();
+    $("count").textContent=arr.length+(arr.length===1?" mot":" mots");
+    var empty=words.length===0;
+    $("state").hidden=!empty;
+    if(empty){ $("state").innerHTML='<div class="big">Aucun mot pour l’instant</div><div>Les mots ajoutés apparaîtront ici.</div>'; }
+    if(view.mode==="cards"){ $("list").style.display="none"; $("cards").style.display=empty?"none":"flex"; rebuildDeck(arr); }
+    else{ $("cards").style.display="none"; $("list").style.display="flex"; renderList(arr); }
+  }
+
+  function setMode(m){ view.mode=m; $("mList").setAttribute("aria-pressed",m==="list"); $("mCards").setAttribute("aria-pressed",m==="cards"); persist(); render(); }
+  $("mList").onclick=function(){setMode("list");}; $("mCards").onclick=function(){setMode("cards");};
+  $("fHard").onclick=function(){ view.hard=!view.hard; $("fHard").setAttribute("aria-pressed",view.hard); persist(); render(); };
+  $("chap").onchange=function(){ view.chap=this.value; persist(); render(); };
+  $("sAlpha").onclick=function(){ view.sort="alpha"; $("sAlpha").setAttribute("aria-pressed","true"); $("sChap").setAttribute("aria-pressed","false"); persist(); render(); };
+  $("sChap").onclick=function(){ view.sort="chap"; $("sChap").setAttribute("aria-pressed","true"); $("sAlpha").setAttribute("aria-pressed","false"); persist(); render(); };
+  var qt; $("q").oninput=function(){ var v=this.value; clearTimeout(qt); qt=setTimeout(function(){ view.q=v; render(); },120); };
+  function restoreControls(){
+    $("q").value=view.q||""; $("fHard").setAttribute("aria-pressed",!!view.hard);
+    $("mList").setAttribute("aria-pressed",view.mode==="list"); $("mCards").setAttribute("aria-pressed",view.mode==="cards");
+    $("sAlpha").setAttribute("aria-pressed",view.sort==="alpha"); $("sChap").setAttribute("aria-pressed",view.sort==="chap");
+  }
+  function setLive(on){ $("livedot").className="dot"+(on?" live":""); $("livetxt").textContent=on?"En ligne":"Hors ligne"; }
+
+  // ---- Supabase (lecture publique)
+  function supaHeaders(){ return { apikey:CFG.SUPABASE_ANON_KEY, Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY }; }
+  function offline(msg){ ready=true; setLive(false); $("state").hidden=false; $("state").innerHTML='<div class="big">Hors ligne</div><div>'+esc(msg)+'</div>'; $("list").style.display="none"; $("cards").style.display="none"; renderStats(); }
+  function fetchWords(){
+    if(!CFG.SUPABASE_URL || CFG.SUPABASE_URL.indexOf("TON-PROJET")>=0){ offline("Configuration Supabase manquante (édite window.LABIBLE_CONFIG dans index.html)."); return; }
+    fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/words?select=*",{headers:supaHeaders()})
+      .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+      .then(function(rows){ words=(rows||[]).map(function(w){ if(w.sort==null) w.sort=sortkeyJS(w.fr); return w; }); ready=true; setLive(true); renderStats(); renderChapters(); render(); })
+      .catch(function(){ if(!ready) offline("Impossible de charger les données. Réessaie plus tard."); else setLive(false); });
+  }
+
+  // ---- admin (ajout réservé)
+  function apiUrl(){ return (CFG.API_BASE||"/.netlify/functions")+"/api"; }
+  function refreshAdmin(){ $("addBtn").hidden = !adminPw; $("lockBtn").textContent = adminPw? "🔓" : "🔒"; }
+  $("lockBtn").onclick=function(){
+    var msg = adminPw? "Mot de passe admin (laisse vide pour te déconnecter) :" : "Mot de passe admin pour ajouter des mots :";
+    var p=prompt(msg,""); if(p===null) return;
+    adminPw=p.trim(); try{ localStorage.setItem("labible_pw",adminPw); }catch(e){}
+    refreshAdmin();
+  };
+
+  $("addBtn").onclick=function(){ $("modal").hidden=false; setStatus(""); setTimeout(function(){$("addChap").focus();},30); };
+  $("closeAdd").onclick=closeAdd;
+  $("modal").addEventListener("click",function(e){ if(e.target===this) closeAdd(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !$("modal").hidden) closeAdd(); });
+  $("genBtn").onclick=generate; $("saveBtn").onclick=save;
+  $("cancelPrev").onclick=function(){ proposed=[]; $("preview").innerHTML=""; $("savebar").hidden=true; setStatus(""); };
+  function closeAdd(){ $("modal").hidden=true; proposed=[]; $("preview").innerHTML=""; $("savebar").hidden=true; $("addWords").value=""; setStatus(""); }
+  function setStatus(t,err){ var s=$("addStatus"); s.innerHTML=t; s.className="status"+(err?" err":""); }
+
+  function apiPost(payload){
+    return fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(r.status===401){ var e=new Error("unauthorized"); e.code=401; throw e; } if(!r.ok){ var e2=new Error(j.error||"error"); e2.code=r.status; e2.detail=j.detail; throw e2; } return j; }); });
+  }
+  function generate(){
+    var chap=parseInt($("addChap").value,10);
+    var lines=$("addWords").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
+    if(!chap){ setStatus("Indique le chapitre.",true); return; }
+    if(!lines.length){ setStatus("Ajoute au moins un mot.",true); return; }
+    if(!adminPw){ setStatus("Active le mode admin (cadenas).",true); return; }
+    $("genBtn").disabled=true; setStatus('<span class="spin"></span>Claude/Groq réfléchit…');
+    apiPost({action:"translate",password:adminPw,chapter:chap,words:lines}).then(function(d){
+      $("genBtn").disabled=false;
+      proposed=(d.rows||[]);
+      if(!proposed.length){ setStatus("Aucun mot généré, réessaie.",true); return; }
+      setStatus(proposed.length+(proposed.length===1?" mot prêt — vérifie puis enregistre.":" mots prêts — vérifie puis enregistre."));
+      renderPreview();
+    }).catch(function(e){
+      $("genBtn").disabled=false;
+      if(e.code===401){ adminPw=""; try{localStorage.removeItem("labible_pw");}catch(x){} refreshAdmin(); setStatus("Mot de passe incorrect.",true); return; }
+      setStatus("Échec de la génération"+(e.detail?" ("+esc(String(e.detail))+")":"")+", réessaie.",true);
+    });
+  }
+  function renderPreview(){
+    var ids={}; words.forEach(function(w){ids[w.id||slugify(w.fr)]=1;});
+    $("preview").innerHTML=proposed.map(function(o,i){
+      var dup=ids[slugify(o.fr)];
+      var meta=[o.cat,(o.genre&&o.genre!=="—")?o.genre:"",dup?"déjà présent · réf. ajoutée":""].filter(Boolean).join(" · ");
+      return '<div class="pv'+(dup?" dup":"")+'"><div class="pfr">'+esc(o.fr)+(o.hard?' <span class="pstar">★</span>':'')+'<small>'+esc(meta)+'</small></div>'+
+        '<div class="pbody"><div><span class="pl">RU</span>'+esc(o.ru)+'</div><div><span class="pl">RO</span>'+esc(o.ro)+'</div><div><span class="pl">EN</span>'+esc(o.en)+'</div></div>'+
+        '<div class="pref">'+esc(o.ref)+'</div><button class="prm" data-i="'+i+'" aria-label="Retirer">✕</button></div>';
+    }).join("");
+    Array.prototype.forEach.call($("preview").querySelectorAll(".prm"),function(b){
+      b.onclick=function(){ proposed.splice(parseInt(this.getAttribute("data-i"),10),1); renderPreview(); if(!proposed.length){$("savebar").hidden=true; setStatus("");} };
+    });
+    $("savebar").hidden=proposed.length===0;
+  }
+  function save(){
+    if(!proposed.length) return;
+    $("saveBtn").disabled=true; setStatus('<span class="spin"></span>Enregistrement…');
+    apiPost({action:"save",password:adminPw,rows:proposed}).then(function(){
+      $("saveBtn").disabled=false; closeAdd(); fetchWords();
+    }).catch(function(e){
+      $("saveBtn").disabled=false;
+      if(e.code===401){ adminPw=""; try{localStorage.removeItem("labible_pw");}catch(x){} refreshAdmin(); setStatus("Mot de passe incorrect.",true); return; }
+      setStatus("Échec de l’enregistrement"+(e.detail?" ("+esc(String(e.detail))+")":"")+".",true);
+    });
+  }
+
+  // ---- start
+  restoreControls(); refreshAdmin(); fetchWords();
+  setInterval(function(){ if(!document.hidden) fetchWords(); }, 60000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) fetchWords(); });
+})();
+</script>

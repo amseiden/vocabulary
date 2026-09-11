@@ -1,0 +1,14 @@
+{
+  "name": "labible-vocabulaire",
+  "version": "1.0.0",
+  "description": "Vocabulaire français de la Bible (Segond 21) — app publique, ajout réservé (Netlify + Supabase + Groq).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/gen-config.mjs",
+    "dev": "netlify dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

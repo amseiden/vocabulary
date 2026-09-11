@@ -1,0 +1,10 @@
+[build]
+  command = "node scripts/gen-config.mjs"
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
