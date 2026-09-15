@@ -183,6 +183,31 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
 .savebar{display:flex; gap:10px; margin-top:16px}
 .hintline{font-size:12px; color:var(--faint); margin-top:8px}
 
+/* book menu */
+header.top{position:relative}
+.bookbtn{font:inherit; font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--accent-ink);
+  background:none; border:none; padding:0; cursor:pointer; border-bottom:1px dashed transparent}
+.bookbtn:hover{border-bottom-color:var(--accent-ink)}
+.bookbtn:focus-visible{outline:none; border-bottom-color:var(--accent-ink)}
+.bookmenu{position:absolute; top:26px; left:0; z-index:40; width:min(320px,92vw); max-height:60vh; overflow:auto;
+  background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; box-shadow:0 20px 50px -20px rgba(0,0,0,.5); padding:8px}
+.bookmenu input{width:100%; font:inherit; font-size:14px; color:var(--ink); background:var(--bg); border:1px solid var(--border-strong);
+  border-radius:9px; padding:8px 10px; margin-bottom:6px}
+.bookmenu input:focus{outline:none; border-color:var(--accent)}
+.bkitem{display:flex; align-items:center; gap:8px; width:100%; text-align:left; font:inherit; font-size:14.5px; color:var(--ink);
+  background:none; border:none; border-radius:9px; padding:8px 10px; cursor:pointer}
+.bkitem:hover{background:var(--surface-2)}
+.bkitem[aria-current="true"]{background:var(--accent-soft); color:var(--accent-ink); font-weight:700}
+.bkitem .bkcount{margin-left:auto; font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums}
+.bkitem.empty{color:var(--faint)}
+/* speaker buttons */
+.sp{flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:1px solid var(--border); background:var(--surface);
+  color:var(--muted); cursor:pointer; font-size:12px; display:inline-grid; place-items:center; padding:0; margin-left:2px}
+.sp:hover{color:var(--accent-ink); border-color:var(--accent)}
+.card .cspeak{position:absolute; top:14px; left:16px; width:34px; height:34px; border-radius:9px; border:1px solid var(--border);
+  background:var(--surface); color:var(--muted); cursor:pointer; font-size:15px; display:grid; place-items:center}
+.card .cspeak:hover{color:var(--accent-ink); border-color:var(--accent)}
+
 @media(max-width:640px){
   .entry{grid-template-columns:1fr; gap:8px; padding:15px 4px}
   .ref{justify-self:start}
@@ -196,7 +221,8 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   <button class="theme-btn" id="themeBtn" title="Thème" aria-label="Changer le thème">◐</button>
 
   <header class="top">
-    <div class="eyebrow">Segond 21 · Genèse</div>
+    <div class="eyebrow">Segond 21 · <button class="bookbtn" id="bookBtn" aria-haspopup="listbox" aria-expanded="false"><span id="bookName">Genèse</span> ▾</button></div>
+    <div class="bookmenu" id="bookMenu" hidden><input id="bookFilter" type="search" placeholder="Chercher un livre…" autocomplete="off" spellcheck="false"><div id="bookList"></div></div>
     <h1>Vocabulaire de <span class="serif" style="font-style:italic">la Bible</span></h1>
     <p class="lede">Les mots français rencontrés au fil de la lecture, avec leur forme de base, leur traduction en russe, roumain et anglais, et la référence du verset.</p>
     <div class="stats" id="stats" aria-live="polite"></div>
@@ -231,6 +257,7 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
       <div class="card" id="card">
         <div class="kicker" id="ckicker"></div>
         <div class="cstar" id="cstar" hidden>★</div>
+        <button class="cspeak" id="cspeak" title="Prononcer" aria-label="Prononcer">🔊</button>
         <div class="word serif" id="cword"></div>
         <div class="base" id="cbase"></div>
         <div class="hint">Touchez la carte pour révéler</div>
@@ -251,7 +278,7 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   <div class="modal" id="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-label="Ajouter des mots">
       <div class="sheethead"><h3 class="serif">Ajouter des mots</h3><button class="x" id="closeAdd" aria-label="Fermer">✕</button></div>
-      <div class="field"><label for="addChap">Chapitre (Genèse)</label><input id="addChap" type="number" min="1" inputmode="numeric" placeholder="ex. 20"></div>
+      <div class="field"><label for="addChap" id="addChapLabel">Chapitre (Genèse)</label><input id="addChap" type="number" min="1" inputmode="numeric" placeholder="ex. 20"></div>
       <div class="field"><label for="addWords">Mots français — un par ligne</label><textarea id="addWords" rows="4" placeholder="alliance&#10;circoncire&#10;étranger"></textarea></div>
       <div class="modalbar"><button class="primary" id="genBtn">Générer les traductions</button><span class="status" id="addStatus"></span></div>
       <div class="preview" id="preview"></div>
@@ -271,13 +298,43 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   var view={ mode:"list", hard:false, chap:"", sort:"alpha", q:"" };
   try{ var sv=JSON.parse(localStorage.getItem("labible_view")||"{}"); Object.assign(view,sv); }catch(e){}
 
+  // livres de la Bible (Segond 21) : nom + abréviation
+  var BOOKS=[
+    {n:"Genèse",a:"Gn"},{n:"Exode",a:"Ex"},{n:"Lévitique",a:"Lv"},{n:"Nombres",a:"Nb"},{n:"Deutéronome",a:"Dt"},
+    {n:"Josué",a:"Jos"},{n:"Juges",a:"Jg"},{n:"Ruth",a:"Rt"},{n:"1 Samuel",a:"1S"},{n:"2 Samuel",a:"2S"},
+    {n:"1 Rois",a:"1R"},{n:"2 Rois",a:"2R"},{n:"1 Chroniques",a:"1Ch"},{n:"2 Chroniques",a:"2Ch"},{n:"Esdras",a:"Esd"},
+    {n:"Néhémie",a:"Né"},{n:"Esther",a:"Est"},{n:"Job",a:"Jb"},{n:"Psaumes",a:"Ps"},{n:"Proverbes",a:"Pr"},
+    {n:"Ecclésiaste",a:"Ec"},{n:"Cantique des cantiques",a:"Ct"},{n:"Ésaïe",a:"És"},{n:"Jérémie",a:"Jr"},{n:"Lamentations",a:"Lm"},
+    {n:"Ézéchiel",a:"Ez"},{n:"Daniel",a:"Dn"},{n:"Osée",a:"Os"},{n:"Joël",a:"Jl"},{n:"Amos",a:"Am"},
+    {n:"Abdias",a:"Ab"},{n:"Jonas",a:"Jon"},{n:"Michée",a:"Mi"},{n:"Nahum",a:"Na"},{n:"Habacuc",a:"Ha"},
+    {n:"Sophonie",a:"So"},{n:"Aggée",a:"Ag"},{n:"Zacharie",a:"Za"},{n:"Malachie",a:"Ml"},
+    {n:"Matthieu",a:"Mt"},{n:"Marc",a:"Mc"},{n:"Luc",a:"Lc"},{n:"Jean",a:"Jn"},{n:"Actes",a:"Ac"},
+    {n:"Romains",a:"Rm"},{n:"1 Corinthiens",a:"1Co"},{n:"2 Corinthiens",a:"2Co"},{n:"Galates",a:"Ga"},{n:"Éphésiens",a:"Ep"},
+    {n:"Philippiens",a:"Ph"},{n:"Colossiens",a:"Col"},{n:"1 Thessaloniciens",a:"1Th"},{n:"2 Thessaloniciens",a:"2Th"},{n:"1 Timothée",a:"1Tm"},
+    {n:"2 Timothée",a:"2Tm"},{n:"Tite",a:"Tt"},{n:"Philémon",a:"Phm"},{n:"Hébreux",a:"Hé"},{n:"Jacques",a:"Jc"},
+    {n:"1 Pierre",a:"1P"},{n:"2 Pierre",a:"2P"},{n:"1 Jean",a:"1Jn"},{n:"2 Jean",a:"2Jn"},{n:"3 Jean",a:"3Jn"},
+    {n:"Jude",a:"Jude"},{n:"Apocalypse",a:"Ap"}
+  ];
+  var activeBook="Genèse"; try{ activeBook=localStorage.getItem("labible_book")||"Genèse"; }catch(e){}
+  function abbrOf(n){ for(var i=0;i<BOOKS.length;i++) if(BOOKS[i].n===n) return BOOKS[i].a; return ""; }
+  function bookOf(w){ return w.book||"Genèse"; }
+
   var $=function(id){return document.getElementById(id);};
   function norm(s){return (s||"").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
   function stripAcc(s){return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");}
   function sortkeyJS(s){return stripAcc((s||"").toLowerCase().replace(/^[a-zà-ÿ]{1,3}'/,""));}
   function slugify(s){var x=stripAcc((s||"").toLowerCase()).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");return x||"x";}
-  function chapterOf(r){var m=/Gn\s+(\d+)/.exec(r||"");return m?parseInt(m[1],10):null;}
+  function chapterOf(r){ if(!r) return null; var m=/(\d+)\s*:/.exec(r); if(!m) m=/(\d+)/.exec(r); return m?parseInt(m[1],10):null; }
   function esc(s){return (s||"").replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+  // ---- prononciation (voix du navigateur)
+  var frVoice=null, ttsOK=("speechSynthesis" in window);
+  function pickVoice(){ if(!ttsOK) return; var vs=speechSynthesis.getVoices()||[]; var f=vs.filter(function(v){return /^fr/i.test(v.lang);}); frVoice = f[0]||null; }
+  if(ttsOK){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+  function speak(t){
+    if(!ttsOK || !t) return;
+    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(String(t)); u.lang="fr-FR"; if(frVoice) u.voice=frVoice; u.rate=.95; speechSynthesis.speak(u); }catch(e){}
+  }
 
   function applyTheme(t){ if(t) document.documentElement.setAttribute("data-theme",t); }
   try{ applyTheme(localStorage.getItem("labible_theme")); }catch(e){}
@@ -291,6 +348,7 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   function filtered(){
     var q=norm(view.q);
     var arr=words.filter(function(w){
+      if(bookOf(w)!==activeBook) return false;
       if(view.hard && !w.hard) return false;
       if(view.chap!=="" && String(w.chapter)!==String(view.chap)) return false;
       if(q){ if(norm([w.fr,w.base,w.ru,w.ro,w.en,w.ref,w.cat].join(" ")).indexOf(q)<0) return false; }
@@ -303,26 +361,28 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
     return arr;
   }
 
+  function bookWords(){ return words.filter(function(w){return bookOf(w)===activeBook;}); }
   function renderStats(){
-    var total=words.length, hard=words.filter(function(w){return w.hard;}).length, ch={};
-    words.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
+    var bw=bookWords(), total=bw.length, hard=bw.filter(function(w){return w.hard;}).length, ch={};
+    bw.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
     $("stats").innerHTML=
       '<div class="stat"><div class="n">'+total+'</div><div class="l">Mots</div></div>'+
       '<div class="stat amber"><div class="n">'+hard+'</div><div class="l">★ Difficiles</div></div>'+
       '<div class="stat"><div class="n">'+Object.keys(ch).length+'</div><div class="l">Chapitres</div></div>';
   }
   function renderChapters(){
-    var ch={}; words.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
+    var ch={}; bookWords().forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
     var keys=Object.keys(ch).map(Number).sort(function(a,b){return a-b;}), cur=view.chap;
     $("chap").innerHTML='<option value="">Tous les chapitres</option>'+keys.map(function(k){
-      return '<option value="'+k+'"'+(String(k)===String(cur)?" selected":"")+'>Genèse '+k+'</option>'; }).join("");
+      return '<option value="'+k+'"'+(String(k)===String(cur)?" selected":"")+'>'+esc(activeBook)+' '+k+'</option>'; }).join("");
   }
   function langRow(l,v){ return v? '<div class="row"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
   function renderList(arr){
     $("list").innerHTML=arr.map(function(w){
       var meta=[w.cat,(w.genre&&w.genre!=="—")?w.genre:"", (w.base&&w.base!==w.fr)?("<b>"+esc(w.base)+"</b>"):""].filter(Boolean).join(" · ");
       var q=/[?]|vérifier/i.test(w.ref||"");
-      return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+'</div>'+
+      return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+
+        (ttsOK?'<button class="sp" data-fr="'+esc(w.fr)+'" title="Prononcer" aria-label="Prononcer">🔊</button>':'')+'</div>'+
         (meta?'<div class="meta">'+meta+'</div>':'')+'</div>'+
         '<div class="tr">'+langRow("RU",w.ru)+langRow("RO",w.ro)+langRow("EN",w.en)+'</div>'+
         (w.ref?'<div class="ref'+(q?' q':'')+'">'+esc(w.ref)+'</div>':'<div></div>')+'</div>';
@@ -345,6 +405,8 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   $("card").onclick=function(){ revealed?move(1):reveal(); };
   $("next").onclick=function(){move(1);}; $("prev").onclick=function(){move(-1);};
   $("shuffle").onclick=function(){ for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t;} ci=0; revealed=false; renderCard(); };
+  $("cspeak").onclick=function(e){ e.stopPropagation(); var w=order[ci]; if(w) speak(w.fr); };
+  $("list").addEventListener("click",function(e){ var b=e.target.closest?e.target.closest(".sp"):null; if(b){ e.preventDefault(); speak(b.getAttribute("data-fr")); } });
   document.addEventListener("keydown",function(e){
     if(view.mode!=="cards" || !$("modal").hidden) return;
     if(e.key==="ArrowRight")move(1); else if(e.key==="ArrowLeft")move(-1);
@@ -355,9 +417,11 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
     if(!ready) return;
     var arr=filtered();
     $("count").textContent=arr.length+(arr.length===1?" mot":" mots");
-    var empty=words.length===0;
+    var empty=bookWords().length===0;
     $("state").hidden=!empty;
-    if(empty){ $("state").innerHTML='<div class="big">Aucun mot pour l’instant</div><div>Les mots ajoutés apparaîtront ici.</div>'; }
+    if(empty){ $("state").innerHTML = (words.length===0)
+      ? '<div class="big">Aucun mot pour l’instant</div><div>Les mots ajoutés apparaîtront ici.</div>'
+      : '<div class="big">Aucun mot dans '+esc(activeBook)+'</div><div>Choisis un autre livre en haut, ou ajoute des mots (🔒 puis ＋ Ajouter).</div>'; }
     if(view.mode==="cards"){ $("list").style.display="none"; $("cards").style.display=empty?"none":"flex"; rebuildDeck(arr); }
     else{ $("cards").style.display="none"; $("list").style.display="flex"; renderList(arr); }
   }
@@ -417,7 +481,7 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
     if(!lines.length){ setStatus("Ajoute au moins un mot.",true); return; }
     if(!adminPw){ setStatus("Active le mode admin (cadenas).",true); return; }
     $("genBtn").disabled=true; setStatus('<span class="spin"></span>Claude/Groq réfléchit…');
-    apiPost({action:"translate",password:adminPw,chapter:chap,words:lines}).then(function(d){
+    apiPost({action:"translate",password:adminPw,chapter:chap,words:lines,book:activeBook,abbr:abbrOf(activeBook)}).then(function(d){
       $("genBtn").disabled=false;
       proposed=(d.rows||[]);
       if(!proposed.length){ setStatus("Aucun mot généré, réessaie.",true); return; }
@@ -446,7 +510,7 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
   function save(){
     if(!proposed.length) return;
     $("saveBtn").disabled=true; setStatus('<span class="spin"></span>Enregistrement…');
-    apiPost({action:"save",password:adminPw,rows:proposed}).then(function(){
+    apiPost({action:"save",password:adminPw,rows:proposed,book:activeBook}).then(function(){
       $("saveBtn").disabled=false; closeAdd(); fetchWords();
     }).catch(function(e){
       $("saveBtn").disabled=false;
@@ -455,8 +519,37 @@ footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
     });
   }
 
+  // ---- menu des livres
+  function updateBookUI(){
+    $("bookName").textContent=activeBook;
+    var lbl=$("addChapLabel"); if(lbl) lbl.textContent="Chapitre ("+activeBook+")";
+  }
+  function bookCounts(){ var m={}; words.forEach(function(w){ var b=bookOf(w); m[b]=(m[b]||0)+1; }); return m; }
+  function renderBookList(filter){
+    var m=bookCounts(); var f=(filter||"").toLowerCase();
+    $("bookList").innerHTML=BOOKS.filter(function(b){ return !f || b.n.toLowerCase().indexOf(f)>=0; }).map(function(b){
+      var c=m[b.n]||0;
+      return '<button class="bkitem'+(c?"":" empty")+'" data-book="'+esc(b.n)+'" role="option" aria-current="'+(b.n===activeBook)+'">'+
+        '<span>'+esc(b.n)+'</span>'+(c?'<span class="bkcount">'+c+'</span>':'')+'</button>';
+    }).join("");
+    Array.prototype.forEach.call($("bookList").querySelectorAll(".bkitem"),function(btn){
+      btn.onclick=function(){ selectBook(this.getAttribute("data-book")); };
+    });
+  }
+  function openBooks(){ renderBookList(""); $("bookFilter").value=""; $("bookMenu").hidden=false; $("bookBtn").setAttribute("aria-expanded","true"); setTimeout(function(){$("bookFilter").focus();},20); }
+  function closeBooks(){ $("bookMenu").hidden=true; $("bookBtn").setAttribute("aria-expanded","false"); }
+  function selectBook(n){
+    activeBook=n; try{ localStorage.setItem("labible_book",n); }catch(e){}
+    view.chap=""; persist(); closeBooks(); updateBookUI(); renderStats(); renderChapters(); render();
+  }
+  $("bookBtn").onclick=function(e){ e.stopPropagation(); if($("bookMenu").hidden) openBooks(); else closeBooks(); };
+  $("bookFilter").oninput=function(){ renderBookList(this.value); };
+  $("bookMenu").addEventListener("click",function(e){ e.stopPropagation(); });
+  document.addEventListener("click",function(){ if(!$("bookMenu").hidden) closeBooks(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !$("bookMenu").hidden) closeBooks(); });
+
   // ---- start
-  restoreControls(); refreshAdmin(); fetchWords();
+  updateBookUI(); restoreControls(); refreshAdmin(); fetchWords();
   setInterval(function(){ if(!document.hidden) fetchWords(); }, 60000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) fetchWords(); });
 })();
