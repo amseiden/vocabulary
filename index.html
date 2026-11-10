@@ -73,10 +73,16 @@ h1{font-family:"Spectral",Georgia,serif; font-weight:700; font-size:clamp(28px,6
 .addbtn:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
 .addbtn:focus-visible{outline:none; box-shadow:0 0 0 3px var(--accent-soft)}
 .search input{width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--surface);
-  border:1px solid var(--border-strong); border-radius:11px; padding:11px 14px 11px 38px}
+  border:1px solid var(--border-strong); border-radius:11px; padding:11px 48px 11px 38px}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none; display:none}
 .search input::placeholder{color:var(--faint)}
 .search input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
 .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--faint)}
+.clearq{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:9px;
+  border:1px solid var(--border-strong); background:var(--surface-2); color:var(--muted); cursor:pointer;
+  font-size:16px; line-height:1; display:grid; place-items:center; padding:0}
+.clearq:hover{color:var(--ink); background:var(--border); border-color:var(--border-strong)}
+.clearq:active{transform:translateY(-50%) scale(.94)}
 .controls{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
 .seg{display:inline-flex; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:3px}
 .seg button{font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:none; border:none; cursor:pointer;
@@ -239,6 +245,7 @@ header.top{position:relative}
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q" type="search" placeholder="Chercher (français, russe, roumain, anglais…)" autocomplete="off" spellcheck="false">
+        <button class="clearq" id="clearQ" type="button" aria-label="Effacer la recherche" hidden>✕</button>
       </div>
       <button class="addbtn" id="addBtn">＋ Ajouter</button>
     </div>
@@ -455,9 +462,10 @@ header.top{position:relative}
   $("chap").onchange=function(){ view.chap=this.value; persist(); render(); };
   $("sAlpha").onclick=function(){ view.sort="alpha"; $("sAlpha").setAttribute("aria-pressed","true"); $("sChap").setAttribute("aria-pressed","false"); persist(); render(); };
   $("sChap").onclick=function(){ view.sort="chap"; $("sChap").setAttribute("aria-pressed","true"); $("sAlpha").setAttribute("aria-pressed","false"); persist(); render(); };
-  var qt; $("q").oninput=function(){ var v=this.value; clearTimeout(qt); qt=setTimeout(function(){ view.q=v; render(); },120); };
+  var qt; $("q").oninput=function(){ var v=this.value; $("clearQ").hidden=!v; clearTimeout(qt); qt=setTimeout(function(){ view.q=v; render(); },120); };
+  $("clearQ").onclick=function(){ $("q").value=""; view.q=""; $("clearQ").hidden=true; persist(); render(); $("q").focus(); };
   function restoreControls(){
-    $("q").value=view.q||""; $("fHard").setAttribute("aria-pressed",!!view.hard);
+    $("q").value=view.q||""; $("clearQ").hidden=!view.q; $("fHard").setAttribute("aria-pressed",!!view.hard);
     $("mList").setAttribute("aria-pressed",view.mode==="list"); $("mCards").setAttribute("aria-pressed",view.mode==="cards");
     $("sAlpha").setAttribute("aria-pressed",view.sort==="alpha"); $("sChap").setAttribute("aria-pressed",view.sort==="chap");
     $("shuffle").setAttribute("aria-pressed",!!view.shuffle);
