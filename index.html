@@ -1,5 +1,5 @@
 <title>La Bible · Vocabulaire</title>
-<meta name="viewport" content="width=720">
+<meta name="viewport" content="width=520">
 <script>
 /* Valeurs par défaut, écrasées par config.js (généré au build depuis les variables d'environnement). */
 window.LABIBLE_CONFIG = { SUPABASE_URL: "", SUPABASE_ANON_KEY: "", API_BASE: "/.netlify/functions" };
@@ -77,23 +77,23 @@ h1{font-family:"Spectral",Georgia,serif; font-weight:700; font-size:clamp(28px,6
 .search input::placeholder{color:var(--faint)}
 .search input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
 .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--faint)}
-.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.controls{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
 .seg{display:inline-flex; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:3px}
-.seg button{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:none; border:none; cursor:pointer;
-  padding:6px 13px; border-radius:8px}
+.seg button{font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:none; border:none; cursor:pointer;
+  padding:6px 9px; border-radius:8px}
 .seg button[aria-pressed="true"]{background:var(--surface); color:var(--accent-ink); box-shadow:var(--shadow)}
-.chip{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface); border:1px solid var(--border);
-  border-radius:999px; padding:7px 14px; cursor:pointer; display:inline-flex; gap:6px; align-items:center}
+.chip{font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:var(--surface); border:1px solid var(--border);
+  border-radius:999px; padding:7px 11px; cursor:pointer; display:inline-flex; gap:6px; align-items:center}
 .chip[aria-pressed="true"]{color:#fff; background:var(--accent); border-color:var(--accent)}
 .chip.amber[aria-pressed="true"]{background:var(--amber); border-color:var(--amber)}
-select.chapsel{font:inherit; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface);
-  border:1px solid var(--border); border-radius:999px; padding:7px 12px; cursor:pointer}
+select.chapsel{font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:var(--surface);
+  border:1px solid var(--border); border-radius:999px; padding:7px 9px; cursor:pointer}
 select.chapsel:focus{outline:none; border-color:var(--accent)}
 .count{margin-left:auto; color:var(--faint); font-size:13px; font-variant-numeric:tabular-nums}
 
 /* list */
 .list{display:flex; flex-direction:column; gap:0}
-.entry{display:grid; grid-template-columns:minmax(150px,1.1fr) 2fr auto; gap:14px 18px; align-items:baseline;
+.entry{display:grid; grid-template-columns:minmax(84px,118px) minmax(0,1fr) auto; gap:12px 10px; align-items:baseline;
   padding:14px 6px; border-bottom:1px solid var(--border)}
 .entry:hover{background:var(--surface)}
 .fr-cell{display:flex; flex-direction:column; gap:3px}
@@ -214,7 +214,7 @@ header.top{position:relative}
 .cardbar button[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
 .cardbar button[aria-pressed="true"]:hover{color:#fff}
 
-@media(max-width:600px){
+@media(max-width:460px){
   .entry{grid-template-columns:1fr; gap:8px; padding:15px 4px}
   .rcell{justify-self:start}
   .stat{flex:1; min-width:0}
@@ -240,7 +240,7 @@ header.top{position:relative}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q" type="search" placeholder="Chercher (français, russe, roumain, anglais…)" autocomplete="off" spellcheck="false">
       </div>
-      <button class="addbtn" id="addBtn" hidden>＋ Ajouter</button>
+      <button class="addbtn" id="addBtn">＋ Ajouter</button>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Affichage">
@@ -477,7 +477,7 @@ header.top{position:relative}
 
   // ---- admin (ajout réservé)
   function apiUrl(){ return (CFG.API_BASE||"/.netlify/functions")+"/api"; }
-  function refreshAdmin(){ $("addBtn").hidden = !adminPw; $("lockBtn").textContent = adminPw? "🔓" : "🔒"; }
+  function refreshAdmin(){ $("addBtn").hidden = false; $("lockBtn").textContent = adminPw? "🔓" : "🔒"; }
   $("lockBtn").onclick=function(){
     var msg = adminPw? "Mot de passe admin (laisse vide pour te déconnecter) :" : "Mot de passe admin pour ajouter des mots :";
     var p=prompt(msg,""); if(p===null) return;
@@ -485,7 +485,7 @@ header.top{position:relative}
     refreshAdmin();
   };
 
-  $("addBtn").onclick=function(){ $("modal").hidden=false; setStatus(""); setTimeout(function(){$("addChap").focus();},30); };
+  $("addBtn").onclick=function(){ if(!adminPw){ $("lockBtn").click(); return; } $("modal").hidden=false; setStatus(""); setTimeout(function(){$("addChap").focus();},30); };
   $("closeAdd").onclick=closeAdd;
   $("modal").addEventListener("click",function(e){ if(e.target===this) closeAdd(); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !$("modal").hidden) closeAdd(); });
