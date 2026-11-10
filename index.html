@@ -1,4 +1,5 @@
 <title>La Bible · Vocabulaire</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 /* Valeurs par défaut, écrasées par config.js (généré au build depuis les variables d'environnement). */
 window.LABIBLE_CONFIG = { SUPABASE_URL: "", SUPABASE_ANON_KEY: "", API_BASE: "/.netlify/functions" };
@@ -201,16 +202,21 @@ header.top{position:relative}
 .bkitem .bkcount{margin-left:auto; font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums}
 .bkitem.empty{color:var(--faint)}
 /* speaker buttons */
-.sp{flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:1px solid var(--border); background:var(--surface);
-  color:var(--muted); cursor:pointer; font-size:12px; display:inline-grid; place-items:center; padding:0; margin-left:2px}
-.sp:hover{color:var(--accent-ink); border-color:var(--accent)}
-.card .cspeak{position:absolute; top:14px; left:16px; width:34px; height:34px; border-radius:9px; border:1px solid var(--border);
-  background:var(--surface); color:var(--muted); cursor:pointer; font-size:15px; display:grid; place-items:center}
-.card .cspeak:hover{color:var(--accent-ink); border-color:var(--accent)}
+.rcell{justify-self:end; display:flex; align-items:center; gap:8px}
+.sp{flex:0 0 auto; width:34px; height:34px; border-radius:9px; border:1px solid var(--border-strong); background:var(--surface);
+  color:var(--accent-ink); cursor:pointer; font-size:16px; display:inline-grid; place-items:center; padding:0}
+.sp:hover{background:var(--accent-soft); border-color:var(--accent)}
+.sp:active{transform:scale(.94)}
+.card .cstar{position:absolute; top:14px; left:16px; color:var(--amber)}
+.card .cspeak{position:absolute; top:12px; right:14px; width:40px; height:40px; border-radius:11px; border:1px solid var(--border-strong);
+  background:var(--surface); color:var(--accent-ink); cursor:pointer; font-size:18px; display:grid; place-items:center}
+.card .cspeak:hover{background:var(--accent-soft); border-color:var(--accent)}
+.cardbar button[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+.cardbar button[aria-pressed="true"]:hover{color:#fff}
 
 @media(max-width:640px){
   .entry{grid-template-columns:1fr; gap:8px; padding:15px 4px}
-  .ref{justify-self:start}
+  .rcell{justify-self:start}
   .stat{flex:1; min-width:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
@@ -241,12 +247,12 @@ header.top{position:relative}
         <button id="mList" aria-pressed="true">Liste</button>
         <button id="mCards" aria-pressed="false">Cartes</button>
       </div>
-      <button class="chip amber" id="fHard" aria-pressed="false">★ Difficiles</button>
-      <select class="chapsel" id="chap" aria-label="Filtrer par chapitre"><option value="">Tous les chapitres</option></select>
       <div class="seg" role="group" aria-label="Tri" id="sortSeg">
         <button id="sAlpha" aria-pressed="true">A→Z</button>
         <button id="sChap" aria-pressed="false">Chapitre</button>
       </div>
+      <button class="chip amber" id="fHard" aria-pressed="false">★ Difficiles</button>
+      <select class="chapsel" id="chap" aria-label="Filtrer par chapitre"><option value="">Tous les chapitres</option></select>
       <span class="count" id="count"></span>
     </div>
   </div>
@@ -267,7 +273,7 @@ header.top{position:relative}
         <button id="prev" aria-label="Précédent">‹ Préc.</button>
         <span class="pos" id="pos">0 / 0</span>
         <button id="next" aria-label="Suivant">Suiv. ›</button>
-        <button id="shuffle" title="Mélanger">⇄ Mélanger</button>
+        <button id="shuffle" title="Mélanger (ordre aléatoire)" aria-pressed="false">⇄ Mélanger</button>
       </div>
     </div>
     <div class="state" id="state" hidden></div>
@@ -295,7 +301,7 @@ header.top{position:relative}
   var CFG = window.LABIBLE_CONFIG || {};
   var words=[], ready=false, proposed=[], adminPw="";
   try{ adminPw = localStorage.getItem("labible_pw")||""; }catch(e){}
-  var view={ mode:"list", hard:false, chap:"", sort:"alpha", q:"" };
+  var view={ mode:"list", hard:false, chap:"", sort:"alpha", q:"", shuffle:false };
   try{ var sv=JSON.parse(localStorage.getItem("labible_view")||"{}"); Object.assign(view,sv); }catch(e){}
 
   // livres de la Bible (Segond 21) : nom + abréviation
@@ -350,7 +356,7 @@ header.top{position:relative}
     var arr=words.filter(function(w){
       if(bookOf(w)!==activeBook) return false;
       if(view.hard && !w.hard) return false;
-      if(view.chap!=="" && String(w.chapter)!==String(view.chap)) return false;
+      if(view.chap!=="" && !q && String(w.chapter)!==String(view.chap)) return false; // la recherche ignore le filtre de chapitre (toute la carte)
       if(q){ if(norm([w.fr,w.base,w.ru,w.ro,w.en,w.ref,w.cat].join(" ")).indexOf(q)<0) return false; }
       return true;
     });
@@ -366,7 +372,8 @@ header.top{position:relative}
     var bw=bookWords(), total=bw.length, hard=bw.filter(function(w){return w.hard;}).length, ch={};
     bw.forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
     $("stats").innerHTML=
-      '<div class="stat"><div class="n">'+total+'</div><div class="l">Mots</div></div>'+
+      '<div class="stat"><div class="n">'+words.length+'</div><div class="l">Tous les mots</div></div>'+
+      '<div class="stat"><div class="n">'+total+'</div><div class="l">'+esc(activeBook)+'</div></div>'+
       '<div class="stat amber"><div class="n">'+hard+'</div><div class="l">★ Difficiles</div></div>'+
       '<div class="stat"><div class="n">'+Object.keys(ch).length+'</div><div class="l">Chapitres</div></div>';
   }
@@ -374,23 +381,39 @@ header.top{position:relative}
     var ch={}; bookWords().forEach(function(w){ if(w.chapter!=null) ch[w.chapter]=1; });
     var keys=Object.keys(ch).map(Number).sort(function(a,b){return a-b;}), cur=view.chap;
     $("chap").innerHTML='<option value="">Tous les chapitres</option>'+keys.map(function(k){
-      return '<option value="'+k+'"'+(String(k)===String(cur)?" selected":"")+'>'+esc(activeBook)+' '+k+'</option>'; }).join("");
+      return '<option value="'+k+'"'+(String(k)===String(cur)?" selected":"")+'>'+esc(activeBook)+' '+k+'</option>'; }).join("")
+      +'<option value="">Tous les chapitres</option>';
   }
   function langRow(l,v){ return v? '<div class="row"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
   function renderList(arr){
     $("list").innerHTML=arr.map(function(w){
       var meta=[w.cat,(w.genre&&w.genre!=="—")?w.genre:"", (w.base&&w.base!==w.fr)?("<b>"+esc(w.base)+"</b>"):""].filter(Boolean).join(" · ");
       var q=/[?]|vérifier/i.test(w.ref||"");
-      return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+
-        (ttsOK?'<button class="sp" data-fr="'+esc(w.fr)+'" title="Prononcer" aria-label="Prononcer">🔊</button>':'')+'</div>'+
+      return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+'</div>'+
         (meta?'<div class="meta">'+meta+'</div>':'')+'</div>'+
         '<div class="tr">'+langRow("RU",w.ru)+langRow("RO",w.ro)+langRow("EN",w.en)+'</div>'+
-        (w.ref?'<div class="ref'+(q?' q':'')+'">'+esc(w.ref)+'</div>':'<div></div>')+'</div>';
+        '<div class="rcell">'+
+          (w.ref?'<div class="ref'+(q?' q':'')+'">'+esc(w.ref)+'</div>':'')+
+          (ttsOK?'<button class="sp" data-fr="'+esc(w.fr)+'" title="Prononcer" aria-label="Prononcer le mot">🔊</button>':'')+
+        '</div></div>';
     }).join("");
   }
 
-  var order=[], ci=0, revealed=false;
-  function rebuildDeck(arr){ order=arr.slice(); ci=Math.min(ci,Math.max(0,order.length-1)); revealed=false; renderCard(); }
+  var order=[], ci=0, revealed=false, lastSig="";
+  function shuffleArr(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+  function rebuildDeck(arr){
+    var sig=arr.map(function(w){return w.id||w.fr;}).join("|")+"#"+(view.shuffle?"s":"o");
+    if(sig!==lastSig){
+      order=arr.slice(); if(view.shuffle) shuffleArr(order);
+      lastSig=sig; ci=0; revealed=false;
+    } else {
+      // même ensemble : on garde la position, on rafraîchit juste les objets (données à jour)
+      var byId={}; arr.forEach(function(w){ byId[w.id||w.fr]=w; });
+      order=order.map(function(w){ return byId[w.id||w.fr]||w; });
+    }
+    if(ci>order.length-1) ci=Math.max(0,order.length-1);
+    renderCard();
+  }
   function langCard(l,v){ return v?'<div class="aline"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
   function renderCard(){
     var w=order[ci];
@@ -404,7 +427,7 @@ header.top{position:relative}
   function move(d){ if(!order.length)return; ci=(ci+d+order.length)%order.length; revealed=false; renderCard(); }
   $("card").onclick=function(){ revealed?move(1):reveal(); };
   $("next").onclick=function(){move(1);}; $("prev").onclick=function(){move(-1);};
-  $("shuffle").onclick=function(){ for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t;} ci=0; revealed=false; renderCard(); };
+  $("shuffle").onclick=function(){ view.shuffle=!view.shuffle; $("shuffle").setAttribute("aria-pressed",view.shuffle); persist(); render(); };
   $("cspeak").onclick=function(e){ e.stopPropagation(); var w=order[ci]; if(w) speak(w.fr); };
   $("list").addEventListener("click",function(e){ var b=e.target.closest?e.target.closest(".sp"):null; if(b){ e.preventDefault(); speak(b.getAttribute("data-fr")); } });
   document.addEventListener("keydown",function(e){
@@ -437,6 +460,7 @@ header.top{position:relative}
     $("q").value=view.q||""; $("fHard").setAttribute("aria-pressed",!!view.hard);
     $("mList").setAttribute("aria-pressed",view.mode==="list"); $("mCards").setAttribute("aria-pressed",view.mode==="cards");
     $("sAlpha").setAttribute("aria-pressed",view.sort==="alpha"); $("sChap").setAttribute("aria-pressed",view.sort==="chap");
+    $("shuffle").setAttribute("aria-pressed",!!view.shuffle);
   }
   function setLive(on){ $("livedot").className="dot"+(on?" live":""); $("livetxt").textContent=on?"En ligne":"Hors ligne"; }
 
