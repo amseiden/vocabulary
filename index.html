@@ -147,6 +147,17 @@ select.chapsel:focus{outline:none; border-color:var(--accent)}
 .dot.live{background:#3fae74; box-shadow:0 0 0 3px rgba(63,174,116,.18)}
 footer{margin-top:26px; color:var(--faint); font-size:12.5px; text-align:center}
 
+/* pagination « Afficher 50 de plus » */
+.more{display:flex; flex-direction:column; align-items:center; gap:9px; padding:20px 0 6px}
+.more:empty{display:none}
+.moreprog{width:min(220px,70%); height:4px; background:var(--surface-2); border:1px solid var(--border); border-radius:99px; overflow:hidden}
+.moreprog i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+.morebtn{font:inherit; font-weight:700; font-size:14.5px; color:var(--accent-ink); background:var(--accent-soft);
+  border:1px solid var(--accent); border-radius:999px; padding:11px 22px; cursor:pointer; display:inline-flex; gap:8px; align-items:center}
+.morebtn:hover{background:var(--accent); color:#fff}
+.morebtn .chev{font-size:17px; line-height:1}
+.moreinfo{font-size:12.5px; color:var(--faint); font-variant-numeric:tabular-nums}
+
 /* add modal */
 .modal{position:fixed; inset:0; z-index:50; background:rgba(20,22,28,.5); backdrop-filter:blur(3px);
   display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow:auto}
@@ -266,6 +277,7 @@ header.top{position:relative}
 
   <main>
     <div class="list" id="list"></div>
+    <div class="more" id="more"></div>
     <div class="cards" id="cards">
       <div class="card" id="card">
         <div class="kicker" id="ckicker"></div>
@@ -358,6 +370,15 @@ header.top{position:relative}
   };
   function persist(){ try{ localStorage.setItem("labible_view",JSON.stringify(view)); }catch(e){} }
 
+  // empêcher le zoom automatique d'iOS au focus d'un champ
+  (function(){
+    var vp=document.querySelector('meta[name="viewport"]'); if(!vp) return;
+    var base=vp.getAttribute("content");
+    function lock(on){ vp.setAttribute("content", on ? base+", maximum-scale=1" : base); }
+    document.addEventListener("focusin", function(e){ var t=e.target; if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA")) lock(true); });
+    document.addEventListener("focusout", function(e){ var t=e.target; if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA")) lock(false); });
+  })();
+
   function filtered(){
     var q=norm(view.q);
     var arr=words.filter(function(w){
@@ -393,7 +414,7 @@ header.top{position:relative}
   }
   function langRow(l,v){ return v? '<div class="row"><span class="lang">'+l+'</span><span class="val">'+esc(v)+'</span></div>':""; }
   function renderList(arr){
-    $("list").innerHTML=arr.map(function(w){
+    $("list").innerHTML=arr.slice(0,shown).map(function(w){
       var meta=[w.cat,(w.genre&&w.genre!=="—")?w.genre:"", (w.base&&w.base!==w.fr)?("<b>"+esc(w.base)+"</b>"):""].filter(Boolean).join(" · ");
       var q=/[?]|vérifier/i.test(w.ref||"");
       return '<div class="entry"><div class="fr-cell"><div class="fr">'+esc(w.fr)+(w.hard?'<span class="star">★</span>':'')+'</div>'+
@@ -405,8 +426,18 @@ header.top{position:relative}
         '</div></div>';
     }).join("");
   }
+  function renderMore(total){
+    var m=$("more");
+    if(view.mode!=="list" || total<=shown){ m.innerHTML=""; return; }
+    var disp=Math.min(shown,total), next=Math.min(PAGE,total-disp), pct=Math.round(disp/total*100);
+    m.innerHTML='<div class="moreprog"><i style="width:'+pct+'%"></i></div>'+
+      '<button class="morebtn" id="moreBtn">Afficher '+next+' de plus <span class="chev">⌄</span></button>'+
+      '<div class="moreinfo">'+disp+' / '+total+' mots</div>';
+    $("moreBtn").onclick=function(){ shown+=PAGE; render(); };
+  }
 
   var order=[], ci=0, revealed=false, lastSig="";
+  var PAGE=50, shown=PAGE, lastListSig="";
   function shuffleArr(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
   function rebuildDeck(arr){
     var sig=arr.map(function(w){return w.id||w.fr;}).join("|")+"#"+(view.shuffle?"s":"o");
@@ -446,14 +477,16 @@ header.top{position:relative}
   function render(){
     if(!ready) return;
     var arr=filtered();
+    var listSig=activeBook+"|"+view.hard+"|"+view.chap+"|"+view.sort+"|"+view.q;
+    if(listSig!==lastListSig){ shown=PAGE; lastListSig=listSig; }
     $("count").textContent=arr.length+(arr.length===1?" mot":" mots");
     var empty=bookWords().length===0;
     $("state").hidden=!empty;
     if(empty){ $("state").innerHTML = (words.length===0)
       ? '<div class="big">Aucun mot pour l’instant</div><div>Les mots ajoutés apparaîtront ici.</div>'
       : '<div class="big">Aucun mot dans '+esc(activeBook)+'</div><div>Choisis un autre livre en haut, ou ajoute des mots (🔒 puis ＋ Ajouter).</div>'; }
-    if(view.mode==="cards"){ $("list").style.display="none"; $("cards").style.display=empty?"none":"flex"; rebuildDeck(arr); }
-    else{ $("cards").style.display="none"; $("list").style.display="flex"; renderList(arr); }
+    if(view.mode==="cards"){ $("list").style.display="none"; $("cards").style.display=empty?"none":"flex"; $("more").innerHTML=""; rebuildDeck(arr); }
+    else{ $("cards").style.display="none"; $("list").style.display="flex"; renderList(arr); renderMore(arr.length); }
   }
 
   function setMode(m){ view.mode=m; $("mList").setAttribute("aria-pressed",m==="list"); $("mCards").setAttribute("aria-pressed",m==="cards"); persist(); render(); }

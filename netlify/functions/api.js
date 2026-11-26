@@ -54,6 +54,7 @@ async function translate({ chapter, words, book, abbr }) {
     "- ru : traduction russe (sens principaux, séparés par des virgules)\n" +
     "- ro : traduction roumaine (idem)\n" +
     "- en : traduction anglaise (idem)\n" +
+    "IMPORTANT — minuscules : écris fr, base, ru, ro, en entièrement en minuscules (même si le mot saisi commence par une majuscule), SAUF les noms propres (personne, lieu, peuple) qui gardent leur majuscule initiale.\n" +
     "- ref : '" + ab + " " + chap + ":<verset>' si le verset est connu avec certitude, sinon '" + ab + " " + chap + " ?'. N'invente jamais de numéro de verset.\n" +
     "Exemple d'objet : {\"fr\":\"berger\",\"base\":\"berger\",\"cat\":\"nom\",\"genre\":\"m\",\"hard\":false,\"ru\":\"пастух\",\"ro\":\"cioban, păstor\",\"en\":\"shepherd\",\"ref\":\"" + ab + " " + chap + ":2\"}\n\n" +
     "Mots :\n" + list.join("\n");
